@@ -16,13 +16,13 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 vim.api.nvim_create_autocmd("BufWritePre", {
 	group = vim.api.nvim_create_augroup("trim-whitespace", { clear = true }),
-	callback = function()
+	callback = function(args)
 		local skip = {
 			diff = true,
 			markdown = true,
 		}
 
-		if skip[vim.bo.filetype] then
+		if not vim.bo[args.buf].modifiable or vim.bo[args.buf].binary or skip[vim.bo[args.buf].filetype] then
 			return
 		end
 
@@ -88,3 +88,54 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
 		vim.bo.filetype = "toml"
 	end,
 })
+
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("rust-buffer-settings", { clear = true }),
+	pattern = "rust",
+	callback = function(event)
+		vim.bo[event.buf].tabstop = 4
+		vim.bo[event.buf].shiftwidth = 4
+		vim.bo[event.buf].softtabstop = 4
+		vim.bo[event.buf].expandtab = true
+		vim.bo[event.buf].commentstring = "// %s"
+	end,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("cpp-buffer-settings", { clear = true }),
+	pattern = { "c", "cpp", "objc", "objcpp" },
+	callback = function(event)
+		vim.bo[event.buf].tabstop = 4
+		vim.bo[event.buf].shiftwidth = 4
+		vim.bo[event.buf].softtabstop = 4
+		vim.bo[event.buf].expandtab = true
+		vim.bo[event.buf].commentstring = "// %s"
+
+		local map = function(mode, lhs, rhs, desc)
+			vim.keymap.set(mode, lhs, rhs, { buffer = event.buf, desc = desc })
+		end
+
+		map("n", "<A-o>", helpers.switch_source_header, "Switch Source/Header")
+		map("n", "gs", helpers.switch_source_header, "Switch Source/Header")
+		map("n", "<leader>Cs", helpers.switch_source_header, "Switch Source/Header")
+		map("n", "<leader>Cb", helpers.cpp_build, "Build (CMake/Single File)")
+		map("n", "<leader>Cr", helpers.cpp_run, "Run (CMake/Single File)")
+		map("n", "<leader>Cd", helpers.cpp_debug, "Debug (CMake/Single File)")
+	end,
+})
+
+-- Notify WezTerm terminal emulator of Neovim lifecycle for dynamic blurry/unblurred backgrounds
+vim.api.nvim_create_autocmd({ "VimEnter", "FocusGained" }, {
+	group = vim.api.nvim_create_augroup("wezterm-nvim-status", { clear = true }),
+	callback = function()
+		io.stdout:write("\027]1337;SetUserVar=IN_NVIM=MQ==\007")
+	end,
+})
+
+vim.api.nvim_create_autocmd({ "VimLeavePre", "FocusLost" }, {
+	group = "wezterm-nvim-status",
+	callback = function()
+		io.stdout:write("\027]1337;SetUserVar=IN_NVIM=MA==\007")
+	end,
+})
+
