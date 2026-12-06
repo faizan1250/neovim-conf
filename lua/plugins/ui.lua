@@ -10,21 +10,30 @@ return {
 			require("catppuccin").setup({
 				flavour = "mocha",
 				term_colors = true,
-				transparent_background = false,
+				transparent_background = true,
 				show_end_of_buffer = false,
 				color_overrides = {
 					mocha = {
-						base = "#11111b",
-						mantle = "#0d1018",
-						crust = "#080b12",
-						surface0 = "#1b2133",
-						surface1 = "#2b3046",
-						surface2 = "#454b68",
-						blue = "#7aa2f7",
-						sapphire = "#74c7ec",
-						sky = "#89dceb",
-						teal = "#94e2d5",
-						lavender = "#b4befe",
+						base = "#0b0b14",
+						mantle = "#070914",
+						crust = "#050712",
+						surface0 = "#10142e",
+						surface1 = "#1a224a",
+						surface2 = "#2e3a75",
+						text = "#f1f5f9",
+						subtext0 = "#cbd5e1",
+						subtext1 = "#e2e8f0",
+						blue = "#00f0ff",     -- Neon Sandevistan Cyan
+						sapphire = "#0284c7",
+						sky = "#7dd3fc",
+						teal = "#3dffb0",     -- Neon Mint
+						lavender = "#c4b5fd", -- Lucy Hair Lilac
+						red = "#ff3355",      -- Collar Crimson Danger
+						peach = "#fb923c",
+						yellow = "#f5e642",   -- Electric Yellow
+						green = "#3dffb0",
+						pink = "#ff2e97",     -- Lucy Razor Hot Magenta
+						mauve = "#c4b5fd",
 					},
 				},
 				dim_inactive = {
@@ -57,25 +66,25 @@ return {
 				},
 				custom_highlights = function(colors)
 					return {
-						NormalFloat = { fg = "#dce4ff", bg = "#181c2b" },
-						FloatBorder = { fg = colors.blue, bg = "#181c2b" },
-						FloatTitle = { fg = colors.sky, bg = "#181c2b", style = { "bold" } },
-						WinSeparator = { fg = colors.surface1 },
-						CursorLineNr = { fg = colors.yellow, style = { "bold" } },
-						LineNr = { fg = colors.surface1 },
-						Visual = { bg = "#283248" },
-						Search = { fg = colors.base, bg = colors.blue, style = { "bold" } },
-						IncSearch = { fg = colors.base, bg = colors.yellow, style = { "bold" } },
-						Pmenu = { fg = "#dce4ff", bg = "#181c2b" },
-						PmenuSel = { fg = colors.base, bg = colors.blue, style = { "bold" } },
-						CmpBorder = { fg = colors.surface2, bg = "#181c2b" },
-						TelescopeSelection = { fg = "#dce4ff", bg = "#1e2639", style = { "bold" } },
-						TelescopePromptPrefix = { fg = colors.sky },
-						NeoTreeTitleBar = { fg = colors.base, bg = colors.sky, style = { "bold" } },
-						DiagnosticVirtualTextError = { fg = colors.red, bg = "#24161f", style = { "italic" } },
-						DiagnosticVirtualTextWarn = { fg = colors.yellow, bg = "#292313", style = { "italic" } },
-						DiagnosticVirtualTextInfo = { fg = colors.sky, bg = "#12232c", style = { "italic" } },
-						DiagnosticVirtualTextHint = { fg = colors.teal, bg = "#142624", style = { "italic" } },
+						NormalFloat = { fg = "#f1f5f9", bg = "#0c1024" },
+						FloatBorder = { fg = "#00f0ff", bg = "#0c1024" },
+						FloatTitle = { fg = "#ff2e97", bg = "#0c1024", style = { "bold" } },
+						WinSeparator = { fg = "#ff2e97" },
+						CursorLineNr = { fg = "#00f0ff", style = { "bold" } },
+						LineNr = { fg = "#6a79b0" },
+						Visual = { bg = "#25356e" },
+						Search = { fg = "#070914", bg = "#00f0ff", style = { "bold" } },
+						IncSearch = { fg = "#070914", bg = "#f5e642", style = { "bold" } },
+						Pmenu = { fg = "#f1f5f9", bg = "#0f142e" },
+						PmenuSel = { fg = "#070914", bg = "#00f0ff", style = { "bold" } },
+						CmpBorder = { fg = "#00f0ff", bg = "#0f142e" },
+						TelescopeSelection = { fg = "#ffffff", bg = "#25356e", style = { "bold" } },
+						TelescopePromptPrefix = { fg = "#00f0ff" },
+						NeoTreeTitleBar = { fg = "#070914", bg = "#00f0ff", style = { "bold" } },
+						DiagnosticVirtualTextError = { fg = "#ff3355", bg = "#291018", style = { "italic" } },
+						DiagnosticVirtualTextWarn = { fg = "#f5e642", bg = "#292410", style = { "italic" } },
+						DiagnosticVirtualTextInfo = { fg = "#00f0ff", bg = "#0c1b2e", style = { "italic" } },
+						DiagnosticVirtualTextHint = { fg = "#3dffb0", bg = "#0c261e", style = { "italic" } },
 					}
 				end,
 			})
@@ -168,15 +177,15 @@ return {
 				},
 			},
 			highlights = {
-				fill = { bg = "#0d1018" },
-				background = { fg = "#6c7086", bg = "#11111b" },
-				buffer_selected = { fg = "#dce4ff", bg = "#1e2639", bold = true, italic = false },
-				separator = { fg = "#0d1018", bg = "#0d1018" },
-				separator_selected = { fg = "#0d1018", bg = "#1e2639" },
-				tab_selected = { fg = "#89dceb", bg = "#1e2639", bold = true },
-				diagnostic_selected = { fg = "#f9e2af", bg = "#1e2639", bold = true },
-				modified_selected = { fg = "#89dceb", bg = "#1e2639" },
-				close_button_selected = { fg = "#f38ba8", bg = "#1e2639" },
+				fill = { bg = "#060814" },
+				background = { fg = "#6371a3", bg = "#090d20" },
+				buffer_selected = { fg = "#00f0ff", bg = "#181236", bold = true, italic = false },
+				separator = { fg = "#060814", bg = "#060814" },
+				separator_selected = { fg = "#060814", bg = "#181236" },
+				tab_selected = { fg = "#00f0ff", bg = "#181236", bold = true },
+				diagnostic_selected = { fg = "#f5e642", bg = "#181236", bold = true },
+				modified_selected = { fg = "#f5e642", bg = "#181236" },
+				close_button_selected = { fg = "#ff2e97", bg = "#181236" },
 			},
 		},
 	},
@@ -225,6 +234,14 @@ return {
 			},
 			cmdline = {
 				view = "cmdline_popup",
+				format = {
+					cmdline = { icon = "  " },
+					search_down = { icon = "   " },
+					search_up = { icon = "   " },
+					filter = { icon = " 󰈲 " },
+					lua = { icon = "  " },
+					help = { icon = " 󰋖 " },
+				},
 			},
 		},
 	},
@@ -248,8 +265,11 @@ return {
 			wk.add({
 				{ "<leader>b", group = "Buffer" },
 				{ "<leader>c", group = "Code" },
+				{ "<leader>C", group = "C/C++" },
+				{ "<leader>d", group = "Debug" },
 				{ "<leader>f", group = "Find" },
 				{ "<leader>g", group = "Git" },
+				{ "<leader>r", group = "Rust" },
 				{ "<leader>s", group = "Split" },
 				{ "<leader>t", group = "Terminal/Test" },
 				{ "<leader>u", group = "UI/Toggle" },
@@ -284,10 +304,10 @@ return {
 					local modified = vim.bo[props.buf].modified and " ●" or ""
 
 					return {
-						{ "", guifg = "#1e2639" },
-						{ icon and (" " .. icon .. " ") or " 󰈔 ", guifg = color or "#89dceb", guibg = "#1e2639" },
-						{ filename .. modified, gui = vim.bo[props.buf].modified and "bold" or "none", guifg = "#dce4ff", guibg = "#1e2639" },
-						{ "", guifg = "#1e2639" },
+						{ "", guifg = "#151c3d" },
+						{ icon and (" " .. icon .. " ") or " 󰈔 ", guifg = color or "#38bdf8", guibg = "#151c3d" },
+						{ filename .. modified, gui = vim.bo[props.buf].modified and "bold" or "none", guifg = "#eef2ff", guibg = "#151c3d" },
+						{ "", guifg = "#151c3d" },
 					}
 				end,
 			})
@@ -328,41 +348,42 @@ return {
 			local dashboard = require("alpha.themes.dashboard")
 
 			dashboard.section.header.val = {
-				"                                                     ",
-				"               .          .            *             ",
-				"         *            .        .              .      ",
-				"    .         .      .-=========-.       .           ",
-				"                 .  .'  *   .   * '.                 ",
-				"              .   /  .      |      .\\    *           ",
-				"                 /        .-+-._     \\               ",
-				"          *     |      .-'  |   '-.   |      .       ",
-				"                |     /     |      \\  |              ",
-				"        .       |     \\   NEOVIM   /  |        *     ",
-				"                |      '-._____.-'   |              ",
-				"                 \\   .      |      . /               ",
-				"           .      '.   *    |   .  .'      .         ",
-				"                    '-=========-'                   ",
-				"              Deep space focus. Terminal speed.      ",
+				"                                                                     ",
+				"  ███████╗██████╗  ██████╗ ███████╗██████╗ ██╗   ██╗███╗   ██╗███╗   ██╗",
+				"  ██╔════╝██╔══██╗██╔════╝ ██╔════╝██╔══██╗██║   ██║████╗  ██║████╗  ██║",
+				"  █████╗  ██║  ██║██║  ███╗█████╗  ██████╔╝██║   ██║██╔██╗ ██║██╔██╗ ██║",
+				"  ██╔══╝  ██║  ██║██║   ██║██╔══╝  ██╔══██╗██║   ██║██║╚██╗██║██║╚██╗██║",
+				"  ███████╗██████╔╝╚██████╔╝███████╗██║  ██║╚██████╔╝██║ ╚████║██║ ╚████║",
+				"  ╚══════╝╚═════╝  ╚═════╝ ╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝  ╚═══╝",
+				"                                                                     ",
+				"                 ⚡ E D G E R U N N E R S ⚡                          ",
+				"                   🌙 LUCY // NETRUNNER                              ",
+				"                                                                     ",
 			}
 
 			dashboard.section.buttons.val = {
-				dashboard.button("f", "  Find file", ":Telescope find_files<CR>"),
-				dashboard.button("r", "  Recent files", ":Telescope oldfiles<CR>"),
-				dashboard.button("g", "  Live grep", ":Telescope live_grep<CR>"),
-				dashboard.button("e", "  Explorer", ":Neotree toggle filesystem reveal left<CR>"),
-				dashboard.button("c", "  Config", ":e $MYVIMRC<CR>"),
-				dashboard.button("m", "  Mason", ":Mason<CR>"),
-				dashboard.button("q", "  Quit", ":qa<CR>"),
+				dashboard.button("f", "    Find file", ":Telescope find_files<CR>"),
+				dashboard.button("r", "  󰄉  Recent files", ":Telescope oldfiles<CR>"),
+				dashboard.button("g", "    Live grep", ":Telescope live_grep<CR>"),
+				dashboard.button("e", "  󰙅  File Explorer", ":Neotree toggle filesystem reveal left<CR>"),
+				dashboard.button("c", "    Edit Config", ":e $MYVIMRC<CR>"),
+				dashboard.button("m", "  󱌣  Mason Tools", ":Mason<CR>"),
+				dashboard.button("q", "    Quit Neovim", ":qa<CR>"),
 			}
 
+			dashboard.section.header.opts.hl = "AlphaHeader"
+			dashboard.section.buttons.opts.hl = "AlphaButtons"
+			dashboard.section.footer.opts.hl = "AlphaFooter"
+
 			local tool_summary = {
+				helpers.has("rust-analyzer") and "rust-analyzer" or "no rust-analyzer",
 				helpers.has("gopls") and "gopls" or "no gopls",
 				helpers.has("typescript-language-server") and "tsls" or "no tsls",
 				helpers.has("prettier") and "prettier" or "no prettier",
 			}
 
 			dashboard.section.footer.val = {
-				"Orbit: " .. table.concat(tool_summary, " | "),
+				"Night City Grid: " .. table.concat(tool_summary, " | "),
 			}
 
 			alpha.setup(dashboard.opts)
