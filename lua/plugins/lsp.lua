@@ -25,6 +25,7 @@ return {
 
 			require("mason-lspconfig").setup({
 				ensure_installed = {
+					"clangd",
 					"gopls",
 					"lua_ls",
 					"ts_ls",
@@ -33,6 +34,7 @@ return {
 					"jsonls",
 					"tailwindcss",
 					"emmet_ls",
+					"taplo",
 				},
 			})
 
@@ -113,7 +115,8 @@ return {
 
 			local servers = {
 				gopls = {
-					root_dir = util.root_pattern("go.work", "go.mod", ".git"),
+					root_markers = { "go.work", "go.mod", ".git" },
+					single_file_support = true,
 					settings = {
 						gopls = {
 							gofumpt = true,
@@ -165,7 +168,7 @@ return {
 					},
 				},
 				ts_ls = {
-					root_dir = util.root_pattern("tsconfig.json", "jsconfig.json", "package.json", ".git"),
+					root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
 					single_file_support = false,
 					init_options = {
 						hostInfo = "neovim",
@@ -233,28 +236,76 @@ return {
 				cssls = {},
 				jsonls = {},
 				tailwindcss = {
-					root_dir = util.root_pattern(
+					root_markers = {
 						"tailwind.config.js",
 						"tailwind.config.cjs",
 						"tailwind.config.ts",
 						"postcss.config.js",
 						"package.json",
-						".git"
-					),
+						".git",
+					},
+				},
+				taplo = {
+					filetypes = { "toml" },
+				},
+				clangd = {
+					root_markers = {
+						"compile_commands.json",
+						"compile_flags.txt",
+						"CMakeLists.txt",
+						".git",
+					},
+					cmd = {
+						"clangd",
+						"--background-index",
+						"--clang-tidy",
+						"--header-insertion=iwyu",
+						"--completion-style=detailed",
+						"--function-arg-placeholders",
+						"--fallback-style=llvm",
+					},
+					init_options = {
+						usePlaceholders = true,
+						completeUnimported = true,
+						clangdFileStatus = true,
+					},
+					capabilities = {
+						offsetEncoding = { "utf-16" },
+					},
+					on_attach = function(client, bufnr)
+						local map = function(mode, lhs, rhs, desc)
+							vim.keymap.set(mode, lhs, rhs, { buffer = bufnr, desc = desc })
+						end
+
+						map("n", "<A-o>", helpers.switch_source_header, "Switch Source/Header")
+						map("n", "gs", helpers.switch_source_header, "Switch Source/Header")
+						map("n", "<leader>Cs", helpers.switch_source_header, "Switch Source/Header")
+						map("n", "<leader>Ct", "<cmd>ClangdTypeHierarchy<cr>", "Type Hierarchy")
+						map("n", "<leader>Ca", "<cmd>ClangdAST<cr>", "AST Viewer")
+						map("n", "<leader>Cm", "<cmd>ClangdMemoryUsage<cr>", "Memory Usage")
+						map("n", "<leader>Ci", "<cmd>ClangdSymbolInfo<cr>", "Symbol Info")
+					end,
 				},
 			}
 
 			local function setup_server(server, config)
-				config.capabilities = capabilities
-				config.on_attach = on_attach
+				local server_capabilities = vim.tbl_deep_extend("force", capabilities, config.capabilities or {})
+				local server_on_attach = config.on_attach
+
+				config.capabilities = server_capabilities
+				config.on_attach = function(client, bufnr)
+					on_attach(client, bufnr)
+					if server_on_attach then
+						server_on_attach(client, bufnr)
+					end
+				end
 
 				if vim.lsp.config and vim.lsp.enable then
 					vim.lsp.config(server, config)
 					vim.lsp.enable(server)
-					return
+				else
+					lspconfig[server].setup(config)
 				end
-
-				lspconfig[server].setup(config)
 			end
 
 			for server, config in pairs(servers) do

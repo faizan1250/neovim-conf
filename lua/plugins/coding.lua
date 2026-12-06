@@ -33,6 +33,10 @@ return {
 					"bash",
 					"python",
 					"rust",
+					"ron",
+					"c",
+					"cpp",
+					"cmake",
 				},
 				auto_install = true,
 				highlight = { enable = true },
@@ -86,11 +90,36 @@ return {
 
 			require("luasnip.loaders.from_vscode").lazy_load()
 
+			local has_words_before = function()
+				local line, col = unpack(vim.api.nvim_win_get_cursor(0))
+				if col == 0 then
+					return false
+				end
+
+				local current_line = vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1] or ""
+				return current_line:sub(col, col):match("%s") == nil
+			end
+
+			local lsp_sources = {
+				{ name = "nvim_lsp", priority = 1000 },
+				{ name = "nvim_lsp_signature_help", priority = 900 },
+			}
+
+			local common_sources = vim.list_extend(vim.deepcopy(lsp_sources), {
+				{ name = "luasnip", priority = 300 },
+				{ name = "path", priority = 250 },
+				{ name = "buffer", priority = 200 },
+			})
+
 			cmp.setup({
+				preselect = cmp.PreselectMode.None,
 				snippet = {
 					expand = function(args)
 						luasnip.lsp_expand(args.body)
 					end,
+				},
+				completion = {
+					completeopt = "menu,menuone,noinsert,noselect",
 				},
 				window = {
 					completion = cmp.config.window.bordered(),
@@ -101,14 +130,20 @@ return {
 					["<C-p>"] = cmp.mapping.select_prev_item(),
 					["<C-b>"] = cmp.mapping.scroll_docs(-4),
 					["<C-f>"] = cmp.mapping.scroll_docs(4),
+					["<C-j>"] = cmp.mapping.complete(),
 					["<C-Space>"] = cmp.mapping.complete(),
+					["<C-@>"] = cmp.mapping.complete(),
 					["<C-e>"] = cmp.mapping.abort(),
-					["<CR>"] = cmp.mapping.confirm({ select = true }),
+					["<CR>"] = cmp.mapping.confirm({ select = false }),
 					["<Tab>"] = cmp.mapping(function(fallback)
-						if cmp.visible() then
+						if luasnip.expandable() then
+							luasnip.expand()
+						elseif luasnip.locally_jumpable(1) then
+							luasnip.jump(1)
+						elseif cmp.visible() then
 							cmp.select_next_item()
-						elseif luasnip.expand_or_jumpable() then
-							luasnip.expand_or_jump()
+						elseif has_words_before() then
+							cmp.complete()
 						else
 							fallback()
 						end
@@ -123,13 +158,29 @@ return {
 						end
 					end, { "i", "s" }),
 				}),
-				sources = cmp.config.sources({
-					{ name = "nvim_lsp", priority = 1000 },
-					{ name = "nvim_lsp_signature_help", priority = 900 },
-					{ name = "luasnip", priority = 750 },
-					{ name = "path", priority = 500 },
-					{ name = "buffer", priority = 250 },
-				}),
+				sources = cmp.config.sources(common_sources),
+				sorting = {
+					priority_weight = 2,
+					comparators = {
+						cmp.config.compare.exact,
+						function(entry1, entry2)
+							local ok_cmp, clangd_cmp = pcall(require, "clangd_extensions.cmp_scores")
+							if ok_cmp and type(clangd_cmp) == "function" then
+								local diff = clangd_cmp(entry1, entry2)
+								if diff ~= nil then
+									return diff
+								end
+							end
+						end,
+						cmp.config.compare.score,
+						cmp.config.compare.recently_used,
+						cmp.config.compare.locality,
+						cmp.config.compare.kind,
+						cmp.config.compare.sort_text,
+						cmp.config.compare.length,
+						cmp.config.compare.order,
+					},
+				},
 				formatting = {
 					format = lspkind.cmp_format({
 						mode = "symbol_text",
@@ -141,12 +192,31 @@ return {
 							path = "[Path]",
 							buffer = "[Buf]",
 							nvim_lsp_signature_help = "[Sig]",
+							crates = "[Crate]",
 						},
 					}),
 				},
 				experimental = {
 					ghost_text = true,
 				},
+			})
+
+			cmp.setup.filetype({ "go", "gomod", "gowork", "gosum" }, {
+				sources = cmp.config.sources(vim.deepcopy(lsp_sources), {
+					{ name = "luasnip", priority = 800 },
+					{ name = "path", priority = 250, keyword_length = 3 },
+					{ name = "buffer", priority = 150, keyword_length = 4 },
+				}),
+			})
+
+			cmp.setup.filetype("toml", {
+				sources = cmp.config.sources({
+					{ name = "crates", priority = 1000 },
+					{ name = "nvim_lsp", priority = 900 },
+					{ name = "luasnip", priority = 750 },
+					{ name = "path", priority = 500 },
+					{ name = "buffer", priority = 250 },
+				}),
 			})
 		end,
 	},
@@ -176,6 +246,11 @@ return {
 			formatters_by_ft = {
 				go = { "gofumpt", "goimports" },
 				lua = { "stylua" },
+				rust = { "rustfmt", lsp_fallback = "fallback" },
+				c = { "clang-format", lsp_fallback = "fallback" },
+				cpp = { "clang-format", lsp_fallback = "fallback" },
+				cmake = { "cmake_format", lsp_fallback = "fallback" },
+				toml = { "taplo" },
 				javascript = { "prettierd", "prettier", stop_after_first = true },
 				typescript = { "prettierd", "prettier", stop_after_first = true },
 				javascriptreact = { "prettierd", "prettier", stop_after_first = true },

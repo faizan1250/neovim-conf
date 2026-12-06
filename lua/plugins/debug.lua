@@ -5,12 +5,13 @@ return {
 		"mfussenegger/nvim-dap",
 		dependencies = {
 			"rcarriga/nvim-dap-ui",
+			"nvim-neotest/nvim-nio",
 			"theHamsta/nvim-dap-virtual-text",
 			"leoluz/nvim-dap-go",
 			"mxsdev/nvim-dap-vscode-js",
 			{
 				"microsoft/vscode-js-debug",
-				build = "npm install --legacy-peer-deps && npx gulp vsDebugServerBundle && mv dist out",
+				build = "npm install --ignore-scripts --legacy-peer-deps",
 			},
 		},
 		keys = {
@@ -109,6 +110,55 @@ return {
 					}
 				end
 			end
+
+			local codelldb_path = "codelldb"
+			local ok_mr, mr = pcall(require, "mason-registry")
+			if ok_mr and mr.is_installed("codelldb") then
+				local codelldb_pkg = mr.get_package("codelldb")
+				codelldb_path = codelldb_pkg:get_install_path() .. "/extension/adapter/codelldb"
+			elseif helpers.has("codelldb") then
+				codelldb_path = vim.fn.exepath("codelldb")
+			end
+
+			dap.adapters.codelldb = {
+				type = "server",
+				port = "${port}",
+				executable = {
+					command = codelldb_path,
+					args = { "--port", "${port}" },
+				},
+			}
+
+			local cpp_dap_config = {
+				{
+					name = "Launch file (codelldb)",
+					type = "codelldb",
+					request = "launch",
+					program = function()
+						return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file")
+					end,
+					cwd = "${workspaceFolder}",
+					stopOnEntry = false,
+					args = function()
+						local input = vim.fn.input("Arguments: ")
+						if input == "" then
+							return {}
+						end
+						return vim.split(input, " ")
+					end,
+					runInTerminal = false,
+				},
+				{
+					name = "Attach to process (codelldb)",
+					type = "codelldb",
+					request = "attach",
+					pid = require("dap.utils").pick_process,
+					cwd = "${workspaceFolder}",
+				},
+			}
+
+			dap.configurations.cpp = cpp_dap_config
+			dap.configurations.c = cpp_dap_config
 		end,
 	},
 }
